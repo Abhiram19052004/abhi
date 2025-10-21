@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+  body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    #btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 30px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #btn:hover {
+      background-color: #45a049;
+    }
+
+    #quiz {
+      background-color: white;
+      margin: 30px auto;
+      padding: 20px;
+      width: 350px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+
+    #quiz h2 {
+      color: #333;
+    }
+
+    #quiz button {
+      display: block;
+      background-color: #008CBA;
+      color: white;
+      border: none;
+      padding: 10px;
+      margin: 8px auto;
+      width: 80%;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.2s;
+    }
+
+    #quiz button:hover {
+      background-color: #007B9E;
+    }
+
+    #score, #result {
+      font-size: 18px;
+      margin-top: 15px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <button id="btn">Start</button>
+  <div id="quiz"></div>
+  <p id="score"></p>
+  <p id="result"></p>
+
+  <script>
+    const questions = [
+      {
+        question: "1. Which keyword is used to define a function in Python?",
+        options: ["function", "define", "fun", "def"],
+        answer: "def"
+      },
+      {
+        question: "2. Which keyword is used for loop in Python?",
+        options: ["for", "repeat", "while", "loop"],
+        answer: "for"
+      },
+      {
+        question: "3. Which keyword is used to declare a variable in JavaScript?",
+        options: ["var", "int", "string", "float"],
+        answer: "var"
+      },
+      {
+        question: "4. Which bracket is used for a list?",
+        options: ["()", "[]", "{}", "<>"],
+        answer: "[]"
+      },
+      {
+        question: "5. What is the full form of DOM?",
+        options: ["display object model", "document object model", "document organic model", "data object model"],
+        answer: "document object model"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const quiz = document.getElementById("quiz");
+    const scoreDisplay = document.getElementById("score");
+    const result = document.getElementById("result");
+
+    document.getElementById("btn").addEventListener("click", function() {
+      showQuestion();
+    });
+
+    function showQuestion() {
+      if (currentQuestion < questions.length) {
+        const q = questions[currentQuestion];
+        quiz.innerHTML = "<h2>" + q.question + "</h2>";
+
+        q.options.forEach(function(option) {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          // btn.className = "option";
+          quiz.appendChild(btn);
+          // quiz.appendChild(document.createElement("br"));
+
+          btn.addEventListener("click", function() {
+            checkAnswer(option);
+          });
+        });
+      } else {
+        quiz.innerHTML = "<h2>Quiz Completed!</h2>";
+        result.innerHTML = "Final Score: " + score + " / " + questions.length;
+      }
+    }
+
+    function checkAnswer(selected) {
+      const correct = questions[currentQuestion].answer;
+      if (selected === correct) {
+        score++;
+        alert("Correct answer");
+      } else {
+        alert(" Wrong! The correct answer is: " + correct);
+      }
+
+      scoreDisplay.textContent = "Score: " + score;
+      currentQuestion++;
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
