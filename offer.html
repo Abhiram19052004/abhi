@@ -1,0 +1,155 @@
+<!-- Offers Modal (place before </body>) -->
+<!-- Triggered by your existing "Offers" nav-link (see note below) -->
+<div class="modal fade" id="offersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#c82333;color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-gift-fill me-2"></i>Current Offers & Promo Codes</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-3">Use these codes at checkout. Tap <strong>Copy</strong> to copy the code to your clipboard.</p>
+
+        <div class="row g-3" id="offersList">
+          <!-- Offer cards will be injected here by JS -->
+        </div>
+
+        <hr>
+        <small class="text-muted">Note: Codes & expiry dates shown are samples — update them server-side or in script as required.</small>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Styling for offer cards (optional, minimal) -->
+<style>
+  .offer-card {
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    background: linear-gradient(180deg, #fff, #fff);
+    flex: 1 1 100%;
+  }
+  .code-pill {
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f8f9fa;
+    display: inline-block;
+  }
+  .offer-label {
+    color: #c82333;
+    font-weight: 700;
+  }
+</style>
+
+<!-- Script: sample offers + copy to clipboard -->
+<script>
+  // Sample offers array — edit or load dynamically from server
+  const offers = [
+    {
+      code: "WADHI10",
+      title: "10% off on groceries",
+      details: "No min. order. Valid for all grocery items.",
+      expiry: "Expires: Nov 30, 2025",
+      tag: "Supermarket"
+    },
+    {
+      code: "WADHI50",
+      title: "₹50 OFF",
+      details: "On orders above ₹500",
+      expiry: "Expires: Nov 15, 2025",
+      tag: "Supermarket"
+    },
+    {
+      code: "RESTO20",
+      title: "20% off (Dine-in / Takeaway)",
+      details: "Max discount ₹200. Valid at partner restaurants.",
+      expiry: "Expires: Dec 31, 2025",
+      tag: "Restaurant"
+    },
+    {
+      code: "DIWALI30",
+      title: "30% Diwali Special",
+      details: "On select festive bundles. Min order ₹1000.",
+      expiry: "Expires: Nov 10, 2025",
+      tag: "Festival"
+    },
+    {
+      code: "NEWUSER",
+      title: "15% off - New Customers",
+      details: "First order only. Max discount ₹150.",
+      expiry: "Expires: Jan 31, 2026",
+      tag: "New"
+    }
+  ];
+
+  // Build the cards
+  function renderOffers() {
+    const container = document.getElementById('offersList');
+    container.innerHTML = '';
+    offers.forEach((o, idx) => {
+      const col = document.createElement('div');
+      col.className = 'col-12 col-md-6';
+      col.innerHTML = `
+        <div class="offer-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="offer-label">${o.tag}</div>
+              <h5 class="mt-1">${o.title}</h5>
+              <p class="mb-1">${o.details}</p>
+              <small class="text-muted">${o.expiry}</small>
+            </div>
+            <div class="text-end">
+              <div class="code-pill mb-2" id="code-${idx}">${o.code}</div>
+              <div>
+                <button class="btn btn-sm btn-outline-primary mb-1" data-code="${o.code}" onclick="copyCode(this)">
+                  <i class="bi bi-clipboard"></i> Copy
+                </button>
+                <button class="btn btn-sm btn-warning" onclick="useCode('${o.code}')">
+                  <i class="bi bi-cart-fill"></i> Use
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(col);
+    });
+  }
+
+  // Copy code to clipboard
+  function copyCode(btn) {
+    const code = btn.getAttribute('data-code');
+    navigator.clipboard?.writeText(code).then(() => {
+      // temporary visual feedback
+      btn.innerHTML = '<i class="bi bi-check-circle"></i> Copied';
+      setTimeout(() => btn.innerHTML = '<i class="bi bi-clipboard"></i> Copy', 1400);
+    }).catch(() => {
+      alert('Copy failed — please select & copy manually: ' + code);
+    });
+  }
+
+  // "Use" button action — example: navigate to shop page and prefill code
+  function useCode(code) {
+    // Example: you might append ?coupon=CODE to your cart/checkout URL
+    // window.location.href = '/shop?coupon=' + encodeURIComponent(code);
+    // For demo we just copy & close modal:
+    navigator.clipboard?.writeText(code).then(() => {
+      // close modal and alert (Bootstrap 5)
+      const modalEl = document.getElementById('offersModal');
+      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      modal.hide();
+      alert('Promo code "' + code + '" copied. Paste it at checkout!');
+    }).catch(() => {
+      alert('Promo code: ' + code);
+    });
+  }
+
+  // render on page load
+  document.addEventListener('DOMContentLoaded', renderOffers);
+</script>
